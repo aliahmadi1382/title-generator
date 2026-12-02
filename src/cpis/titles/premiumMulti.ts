@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ dcd28de24029bdd7c14ed39d1eb9887121136775.
+// Generated from Pejmana1978/cpis @ 515d9f31289ad026c203a5ac158c6d4be9b55a71.
 // Source: modules/listings/core/titles/premiumMulti.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
