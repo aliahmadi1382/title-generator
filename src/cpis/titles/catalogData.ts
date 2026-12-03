@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 515d9f31289ad026c203a5ac158c6d4be9b55a71.
+// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
 // Source: modules/listings/core/titles/catalogData.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 

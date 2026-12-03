@@ -1,12 +1,15 @@
-// Generated from Pejmana1978/cpis @ 515d9f31289ad026c203a5ac158c6d4be9b55a71.
+// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
 // Source: modules/listings/core/templates/premiumListingFormat.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
 import type { MultiVariationRules } from "./types";
 export type PremiumListingFormat = "regular" | "multi" | "multi-bottoms";
 
+// Self-contained on purpose: the Title Generator sync copies this function alone,
+// without ../multiSkuPlacements. Keep the two US stores in step with
+// supportsCombinedCsvFormats (checked in __tests__/premiumListingFormat.test.ts).
 export function usesFrontMultiFormat(accountId: string): boolean {
-  return accountId === "premium" || accountId === "dsa" || accountId === "us-autoseatcover";
+  return accountId === "premium" || accountId === "dsa" || accountId === "us-autonation" || accountId === "us-autoseatcover";
 }
 
 const BOTTOMS = [
