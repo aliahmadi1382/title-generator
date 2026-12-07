@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 3efa001e30b91524cbad025abbe4f76c0fd7a3e3.
+// Generated from Pejmana1978/cpis @ 883473a72723f375fde0c9d0f1d590cfd892d0e7.
 // Source: modules/listings/core/templates/types.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
