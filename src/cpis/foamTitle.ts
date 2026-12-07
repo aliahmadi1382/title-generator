@@ -1,6 +1,8 @@
-// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
+// Generated from Pejmana1978/cpis @ 3efa001e30b91524cbad025abbe4f76c0fd7a3e3.
 // Source: modules/listings/core/foamPreparation.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
+
+import { listingTitleText } from "./titles/titleGenerator";
 
 export const FOAM_OPTIONS = {
   row: { front: "Front", rear: "Rear" },
@@ -24,7 +26,7 @@ export function foamTitleFacts(pattern: { years: string; brand: string; model: s
   const ac = draft.ac ? FOAM_OPTIONS.ac[draft.ac] : "";
   const position = [row, side, part].filter(Boolean).join(" ");
   const completeIdentity = Boolean(row && side && part && ac);
-  const title = completeIdentity ? `${pattern.years} Fits ${pattern.brand} ${pattern.model} ${position} Foam Cushion ${ac}`.replace(/\s+/g, " ").trim() : "";
+  const title = completeIdentity ? listingTitleText(`${pattern.years} Fits ${pattern.brand} ${pattern.model} ${position} Foam Cushion ${ac}`.replace(/\s+/g, " ").trim(), "premium") : "";
   const identity = [position, "Foam Cushion", ac].filter(Boolean).join(" ");
   const seoTitle = [pattern.years, pattern.brand, pattern.model, identity].filter(Boolean).join(" ");
   const seoDescription = `${identity} for ${pattern.years} ${pattern.brand} ${pattern.model}.${draft.color.trim() ? ` Colour: ${draft.color.trim()}.` : ""}`;

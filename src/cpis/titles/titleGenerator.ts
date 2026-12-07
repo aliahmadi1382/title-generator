@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
+// Generated from Pejmana1978/cpis @ 3efa001e30b91524cbad025abbe4f76c0fd7a3e3.
 // Source: modules/listings/core/titles/titleGenerator.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -26,9 +26,20 @@ import type {
   TitleToken,
 } from "./types";
 import { visualColorFor } from "./catalogLookup";
-import { dsaColourLabel } from "../productFactWording";
+import { dsaColourLabel, usesSpacedYears } from "../productFactWording";
 
 export const MAX_LENGTH = 80;
+
+/** Keep punctuation in engine sizes and initials inside a word. */
+export function listingTitleText(text: string, accountId: string, model = ""): string {
+  let title = text.replace(/([a-z])\.(?=\s|$|[,/])/gi, "$1");
+  if (!usesSpacedYears(accountId)) return title;
+  if (model.includes("-")) title = title.replace(model, model.replace(/([a-z])-(?=[a-z])/gi, "$1 ").replace(/-/g, ""));
+  title = title.replace(/\b([a-z]+)-(?=\d)/gi, "$1").replace(/(^|[\s/-])([a-z])/g, (_, boundary: string, letter: string) => boundary + letter.toUpperCase());
+  const compact = title.replace(/\b(\d{4})\s+(?:to)\s+(\d{4})\b/gi, "$1-$2");
+  const expanded = compact.replace(/\b(\d{4})\s*[-–—]\s*(\d{4})\b/, "$1 to $2");
+  return expanded.length <= MAX_LENGTH ? expanded : compact;
+}
 
 /** Required listing fields (Fitment/Product Type have defaults; Variation is optional). */
 export const REQUIRED_LISTING_FIELDS: { key: keyof ListingInput; label: string }[] = [
@@ -135,18 +146,18 @@ const PARCHMENT_LT_REMOVED_RULE: Rule = {
 // follows is never touched, so the product meaning survives removal.
 const REPLACEMENT_SHORT_RULE: Rule = {
   re: /\bReplacement\b/g,
-  to: "Repl.",
-  note: "Replacement shortened to Repl.",
+  to: "Repl",
+  note: "Replacement shortened to Repl",
 };
 const REPLACEMENT_REMOVE_RULE: Rule = {
-  re: /\bRepl\.\s*/g,
+  re: /\bRepl\b\.?\s*/g,
   to: "",
   note: "Replacement removed to meet character limit",
 };
 
 // Approved color modifier abbreviations (the ONLY approved list — no new ones).
 const COLOR_MODIFIER_PAIRS: [string, string][] = [
-  ["Medium", "Med"], ["Charcoal", "Char"], ["Metallic", "Met"], ["Natural", "Nat"],
+  ["Medium", "Med"], ["Metallic", "Met"], ["Natural", "Nat"],
   ["Classic", "Clsc"], ["Neutral", "Neut"], ["Glossy", "Glsy"], ["Bright", "Brt"],
   ["Matte", "Mt"], ["Dark", "Dk"], ["Light", "Lt"], ["Deep", "Dp"], ["Pale", "Pl"],
   ["Soft", "Sft"], ["Warm", "Wrm"], ["Cool", "Cl"],
@@ -169,7 +180,7 @@ const ABBREVIATIONS: Rule[] = [
   { re: /\bWithout\b/g, to: "w/o" },
   { re: /\bWith\b/g, to: "w/" },
   { re: /\band\b/gi, to: "&" },
-  { re: /\bPerforated\b/g, to: "Perf." },
+  { re: /\bPerforated\b/g, to: "Perf" },
   { re: /\bLean Back\b/g, to: "Leanback" },
   { re: /\bBackrest\b/g, to: "Back" },
   // "Only if necessary" abbreviations, applied later (meaning kept clear).
@@ -203,7 +214,7 @@ const ABBREVIATIONS: Rule[] = [
 const PHRASE_ABBREVIATIONS: Rule[] = [
   { re: /\bWithout\b/g, to: "w/o" },
   { re: /\bWith\b/g, to: "w/" },
-  { re: /\bPerforated\b/g, to: "Perf." },
+  { re: /\bPerforated\b/g, to: "Perf" },
   // Additional-variation abbreviations. These words never appear in the main
   // variation phrases (which are seat components + product), so applying them
   // here only shortens the user's Additional Variation token — the phrase's own
@@ -289,8 +300,8 @@ export function buildColorReductionRules(color: string, visualColor: string): Ru
   }
   // 3. Remove remaining factory descriptors, one per step — never the visual word.
   for (let i = current.length - 1; i >= 0; i--) {
-    if (current[i].toLowerCase() === visual.toLowerCase()) continue;
     const word = current[i];
+    if (word.toLowerCase() === visual.toLowerCase() || /\bcharcoal\b/i.test(word)) continue;
     const note = /^parchment$/i.test(word)
       ? `Parchment removed; ${visual} preserved`
       : `Factory color descriptor removed; ${visual} preserved`;
@@ -326,7 +337,7 @@ function fitToLimit(
   text: string,
   rules: Rule[] = ABBREVIATIONS,
 ): { title: string; abbreviated: boolean; notes: string[] } {
-  let out = text;
+  let out = text.replace(/([a-z])\.(?=\s|$|[,/])/gi, "$1");
   let abbreviated = false;
   const notes = new Set<string>();
   for (const rule of rules) {
@@ -388,7 +399,7 @@ function resolveTokens(listing: ListingInput, account: AccountConfig, v: TitleVa
       case "make":
         return listing.make;
       case "model":
-        return listing.model;
+        return usesSpacedYears(account.id) ? listing.model.replace(/([a-z])-(?=[a-z])/gi, "$1 ").replace(/-/g, "") : listing.model;
       case "position":
         return listing.position;
       case "material":
@@ -457,7 +468,7 @@ function runPipeline(
   productFallback: boolean,
   abbrevRules: Rule[] = ABBREVIATIONS,
 ): PipelineResult {
-  const fullYear = listing.yearRange;
+  const fullYear = usesSpacedYears(account.id) ? listing.yearRange.replace(/\s+to\s+/i, "-") : listing.yearRange;
   const stages = yearStages(fullYear);
 
   let fit = baseFit;
@@ -502,7 +513,7 @@ function runPipeline(
   // with the final dynamic values (so only abbreviation differences show up).
   const fullNoAbbrev = build(resolveTokens(listing, account, { fit, year, product }));
   return {
-    title,
+    title: listingTitleText(title, account.id),
     fit,
     year,
     abbreviated: title !== fullNoAbbrev,
@@ -525,7 +536,10 @@ export function normalizeColorForTitle(color: string): { color: string; note: st
   return { color, note: null };
 }
 
-function accountTitleColour(color: string, accountId: string) {
+export function accountTitleColour({ color, actualColor }: Pick<ListingInput, "color" | "actualColor">, accountId: string) {
+  if (["us-autonation", "us-autoseatcover", "us-autoseatfactory", "elite"].includes(accountId)) {
+    return { color: actualColor?.trim() || color, note: null };
+  }
   const normalized = normalizeColorForTitle(color);
   if (accountId !== "dsa") return normalized;
   const british = dsaColourLabel(normalized.color).replace(/\bBeige \(Tan\)/g, "Beige");
@@ -558,7 +572,7 @@ export function generateForAccount(listing: ListingInput, account: AccountConfig
 function generateForMaterial(listing: ListingInput, account: AccountConfig): GeneratedTitle {
   const baseFit: FitmentWord = account.preferredFitmentWord || listing.fitment;
   const baseProduct: string = account.preferredProductWording || listing.productType;
-  const colorNorm = accountTitleColour(listing.color, account.id);
+  const colorNorm = accountTitleColour(listing, account.id);
   const wl: ListingInput = { ...listing, color: colorNorm.color };
   // Guarantee the Additional Variation slot exists for this account when needed.
   const structure = ensureVariationToken(account.titleStructure, wl);
@@ -639,7 +653,7 @@ export function generateWithPhraseStages(
 
 function generatePhrasesForMaterial(listing: ListingInput, account: AccountConfig, phraseStages: string[]): GeneratedTitle {
   const baseFit: FitmentWord = account.preferredFitmentWord || listing.fitment;
-  const colorNorm = accountTitleColour(listing.color, account.id);
+  const colorNorm = accountTitleColour(listing, account.id);
   const baseListing: ListingInput = { ...listing, color: colorNorm.color };
   // Guarantee the Additional Variation slot exists for this account when needed.
   const eaccount: AccountConfig = { ...account, titleStructure: ensureVariationToken(account.titleStructure, baseListing) };

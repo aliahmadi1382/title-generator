@@ -69,10 +69,10 @@ test('competitor formats preserve coverage and never invent Perforated or Solid'
   const expected = applyCompetitorTitles(cpis.buildAccountBlocks(product, [main[7]], [account('elite')]), product, [main[7]], ['elite']);
   assert.deepEqual(blocks.map(block => ({ ...block, titles: block.titles.map(resultWithoutFacts) })), expected);
   const title = blocks[0].titles[0].title;
-  assert.match(title, /^Tan .+ (Driver (and|&) Passenger Bottoms?|Front Bottom)/);
+  assert.match(title, /^Tan .+ (Driver (And|&) Passenger Bottoms?|Front Bottom)/);
   assert.match(title, /\bCovers\b/);
   assert.doesNotMatch(title, /Perf|Solid|Top/);
-  assert.match(title, /2000-(2001|01) Ford F150$/);
+  assert.match(title, /(?:2000 to 2001|2000-(?:2001|01)|00-01) Ford F150$/);
 });
 
 test('Premium Multi uses the CPIS parent-title fixture and keeps Regular rows independent', () => {

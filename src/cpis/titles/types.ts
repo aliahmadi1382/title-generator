@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
+// Generated from Pejmana1978/cpis @ 3efa001e30b91524cbad025abbe4f76c0fd7a3e3.
 // Source: modules/listings/core/titles/types.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -80,6 +80,7 @@ export interface ListingInput {
   material: string;
   variation: string; // optional
   color: string;
+  actualColor?: string | null;
   // Global fallbacks — used only when an account does not specify its own.
   fitment: FitmentWord;
   productType: ProductWording;
@@ -173,6 +174,7 @@ export interface MatrixBaseInput {
   model: string;
   material: string;
   color: string;
+  actualColor?: string | null;
   fitment: FitmentWord;
   productType: ProductWording;
   additionalVariation: string; // optional, e.g. "Perforated"

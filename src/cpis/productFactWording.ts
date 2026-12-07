@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
+// Generated from Pejmana1978/cpis @ 3efa001e30b91524cbad025abbe4f76c0fd7a3e3.
 // Source: modules/listings/core/productFactWording.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -17,6 +17,10 @@ const MATERIALS: Readonly<Record<string, string>> = {
 
 export function listingMaterialWording(material: string): string | undefined {
   return MATERIALS[material.trim().replace(/\.$/, "").replace(/\s+/g, " ").toLowerCase()];
+}
+
+export function usesSpacedYears(account: string): boolean {
+  return ["us-autonation", "us-autoseatfactory", "elite"].includes(account);
 }
 
 /** DSA's buyer-facing wording only. Pattern names, IDs and recorded OEM names

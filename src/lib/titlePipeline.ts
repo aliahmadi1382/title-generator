@@ -32,7 +32,7 @@ export interface ProcessedTitle {
  * Full pipeline for a RAW free-text title: clean → parse → rewrite in the
  * selected account's style. Used by the CSV Account Title Generator.
  */
-export function processRawTitle(raw: string, account: AccountConfig): ProcessedTitle {
+export function processRawTitle(raw: string, account: AccountConfig, actualColor?: string): ProcessedTitle {
   const clean = cleanTitle(raw);
   const parse = parseTitle(clean.cleaned);
   // Raw text cannot establish the dedicated console/foam product facts.
@@ -45,6 +45,6 @@ export function processRawTitle(raw: string, account: AccountConfig): ProcessedT
       notes: 'Special product requires review. Use the Premium console or foam form in Variation Matrix to confirm its product facts.',
     } };
   }
-  const generated = generateForAccount(parse.listing, account);
+  const generated = generateForAccount({ ...parse.listing, actualColor }, account);
   return { cleaned: clean.cleaned, cleanupNotes: clean.notes, parse, generated };
 }

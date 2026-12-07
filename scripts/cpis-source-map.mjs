@@ -6,7 +6,7 @@ export const sources = [
   ...['types', 'titleGenerator', 'accounts', 'variations', 'variationPhraseStages', 'uniqueness', 'matrix', 'csv', 'catalogLookup', 'catalogData', 'competitorRules']
     .map(name => entry(`${titles}${name}.ts`, `titles/${name}.ts`)),
   entry('modules/listings/core/productFactWording.ts', 'productFactWording.ts', {
-    declarations: ['MATERIALS', 'listingMaterialWording', 'dsaColourLabel'], imports: [],
+    declarations: ['MATERIALS', 'listingMaterialWording', 'dsaColourLabel', 'usesSpacedYears'], imports: [],
   }),
   entry(`${titles}premiumMulti.ts`, 'titles/premiumMulti.ts', {
     declarations: ['PREMIUM', 'PREMIUM_MULTI_TITLE_ID', 'PREMIUM_BOTTOMS_MULTI_TITLE_ID', 'premiumMultiTitle'],
@@ -32,7 +32,7 @@ export const sources = [
     declarations: ['MultiVariationRules'], imports: [],
   }),
   entry('modules/listings/core/foamPreparation.ts', 'foamTitle.ts', {
-    declarations: ['FOAM_OPTIONS'], imports: [],
+    declarations: ['FOAM_OPTIONS'], imports: ['./titles/titleGenerator'],
     localFunction: {
       source: 'preparePremiumFoam',
       declarations: ['row', 'side', 'part', 'ac', 'position', 'completeIdentity', 'title', 'identity', 'seoTitle', 'seoDescription', 'keywords'],

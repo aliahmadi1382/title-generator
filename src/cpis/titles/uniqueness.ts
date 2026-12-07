@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
+// Generated from Pejmana1978/cpis @ 3efa001e30b91524cbad025abbe4f76c0fd7a3e3.
 // Source: modules/listings/core/titles/uniqueness.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -70,6 +70,7 @@ export function normalizeTitle(raw: string): string {
     .replace(/\btops\b/g, "top")
     .replace(/\bbottoms\b/g, "bottom");
 
+  s = s.replace(/\b(\d{4})\s+to\s+(\d{4})\b/g, "$1-$2").replace(/\b([a-z]+)-(?=\d)/g, "$1");
   // Year-range forms are equivalent: "2013-17" / "13-17" == "2013-2017"
   // (2-digit years <= 39 read as 20xx, else 19xx — automotive-range heuristic).
   s = s.replace(/\b((?:19|20)\d{2})\s*-\s*(\d{2})\b/g, (_m, a: string, b: string) => `${a}-${a.slice(0, 2)}${b}`);

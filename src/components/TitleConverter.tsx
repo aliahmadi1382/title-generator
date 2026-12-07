@@ -132,7 +132,7 @@ export function TitleConverter({ accounts, onSave, restored }: Props) {
 
       {/* Step 1 — Upload */}
       <div className="step-head"><span className="step-num">1</span> Upload CSV</div>
-      <p className="muted-hint" style={{ marginTop: 0 }}>Upload a CSV with <code>item_id</code> and <code>title</code> columns.</p>
+      <p className="muted-hint" style={{ marginTop: 0 }}>Upload a CSV with <code>item_id</code> and <code>title</code>. Include <code>actual_color</code> if your pattern records a visual color.</p>
       <div className="converter-upload">
         <label className="btn btn-primary file-btn">
           Choose CSV File

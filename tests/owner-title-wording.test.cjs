@@ -6,8 +6,25 @@ const { DEFAULT_ACCOUNTS: accounts } = load('src/config/accounts.ts');
 const { MAIN_VARIATIONS: variations } = load('src/config/variations.ts');
 const { buildAccountBlocks, matrixTitleRefs } = load('src/lib/matrix.ts');
 const { processRawTitle } = load('src/lib/titlePipeline.ts');
+const { convertAll, parseConverterCsv } = load('src/lib/converter.ts');
 const base = { yearRange: '2011-2014', make: 'Ford', model: 'F150', material: 'Vinyl', color: 'Tan',
   fitment: 'Fits', productType: 'Seat Cover', additionalVariation: '', notes: '', groupName: '' };
+
+test('CSV and matrix titles use the optional visual colour only in the four designated accounts', () => {
+  const raw = '2011-2014 Ford F150 Driver Bottom Vinyl Seat Cover Charcoal';
+  const { rows } = parseConverterCsv('item_id,title,Actual Colour\n1,' + raw + ',Black\n2,' + raw + ',');
+  const visual = ['us-autonation', 'us-autoseatcover', 'us-autoseatfactory', 'elite'];
+  for (const account of accounts) {
+    const mapped = visual.includes(account.id);
+    const [withActual, withoutActual] = convertAll(rows, account);
+    const matrix = buildAccountBlocks({ ...base, color: 'Charcoal', actualColor: 'Black' }, [variations[2]], [account]);
+    for (const title of [withActual.newTitle, matrix[0].titles[0].title]) {
+      assert.match(title, mapped ? /\bBlack\b/i : /\bCharcoal\b/i);
+      assert.doesNotMatch(title, mapped ? /\bCharcoal\b/i : /\bBlack\b/i);
+    }
+    assert.match(withoutActual.newTitle, /\bCharcoal\b/i);
+  }
+});
 
 test('all account formats prefer Leatherette and preserve Covers and original material facts', () => {
   for (const material of ['Vinyl', 'Leatherette', 'Synthetic Leather']) {

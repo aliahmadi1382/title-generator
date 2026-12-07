@@ -425,11 +425,14 @@ export function MatrixGenerator({ accounts, onSave, restored, onResults }: Props
           <Field label="Color" required hint="factory color">
             <Autocomplete
               value={base.color}
-              onChange={(v) => update("color", v)}
+              onChange={(v) => setBase(b => ({ ...b, color: v, actualColor: v === b.color ? b.actualColor : "" }))}
               options={CATALOG_FACTORY_COLORS}
               placeholder="Tan"
               ariaLabel="Color"
             />
+          </Field>
+          <Field label="Actual / visual color" hint="Optional · U.S.AutoNation, U.S.AutoSeatCover, U.S.AutoSeatFactory and Elite">
+            <input aria-label="Actual / visual color" value={base.actualColor ?? ""} onChange={(e) => update("actualColor", e.target.value)} />
           </Field>
           <Field label="Fitment" hint="auto-falls back to For">
             <select value={base.fitment} onChange={(e) => update("fitment", e.target.value as FitmentWord)}>

@@ -19,6 +19,7 @@ import { parseCsv, toCsvText } from "./csv";
 export interface ConverterInputRow {
   itemId: string;
   title: string;
+  actualColor?: string;
 }
 
 /** Detect item-id + title columns (case-insensitive) and read the rows. */
@@ -28,6 +29,7 @@ export function parseConverterCsv(text: string): { rows: ConverterInputRow[]; ha
 
   const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
   const header = matrix[0];
+  const actualColorIndex = header.findIndex(h => /^(actual|visual)colou?r$/.test(norm(h)));
   let idIdx = -1;
   let titleIdx = -1;
   header.forEach((h, i) => {
@@ -43,7 +45,8 @@ export function parseConverterCsv(text: string): { rows: ConverterInputRow[]; ha
     const cells = matrix[r];
     const title = (cells[titleIdx] ?? "").trim();
     if (!title) continue;
-    rows.push({ itemId: idIdx >= 0 ? (cells[idIdx] ?? "").trim() : String(r), title });
+    const actualColor = cells[actualColorIndex]?.trim();
+    rows.push({ itemId: idIdx >= 0 ? (cells[idIdx] ?? "").trim() : String(r), title, ...(actualColor && { actualColor }) });
   }
   return { rows, hasTitle: true };
 }
@@ -58,9 +61,10 @@ export function convertTitle(
   oldTitle: string,
   account: AccountConfig,
   rowId: string,
+  actualColor?: string,
 ): ConvertedRow {
   // Shared pipeline: clean → parse → rewrite in the account's style.
-  const { cleanupNotes, parse, generated: g } = processRawTitle(oldTitle, account);
+  const { cleanupNotes, parse, generated: g } = processRawTitle(oldTitle, account, actualColor);
   const { listing, missing } = parse;
 
   // Reasons a row must be reviewed by a human before upload (genuine uncertainty).
@@ -100,7 +104,7 @@ export function convertTitle(
 
 /** Convert all input rows for the selected account. */
 export function convertAll(input: ConverterInputRow[], account: AccountConfig): ConvertedRow[] {
-  return input.map((row, i) => convertTitle(row.itemId, row.title, account, `cv-${Date.now()}-${i}`));
+  return input.map((row, i) => convertTitle(row.itemId, row.title, account, `cv-${Date.now()}-${i}`, row.actualColor));
 }
 
 // ---------------------------------------------------------------------------

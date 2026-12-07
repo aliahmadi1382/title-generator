@@ -1,10 +1,10 @@
-// Generated from Pejmana1978/cpis @ 8049422dab36d652a1288df27fdd3d0f8173514d.
+// Generated from Pejmana1978/cpis @ 3efa001e30b91524cbad025abbe4f76c0fd7a3e3.
 // Source: modules/listings/core/titles/competitorRules.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
 // Opt-in Listing Engine formats, based on the eBay title research.
 // Keep the original matrix as the baseline for every account that stays on Our rules.
-import { getStatus, MAX_LENGTH, titleMaterialStages } from "./titleGenerator";
+import { accountTitleColour, getStatus, listingTitleText, MAX_LENGTH, titleMaterialStages } from "./titleGenerator";
 import type { AccountBlock, MatrixBaseInput, VariationConfig } from "./types";
 import { compareTitles, normalizeTitle } from "./uniqueness";
 
@@ -25,7 +25,7 @@ const FORMATS: Record<CompetitorAccount, readonly string[]> = {
   elite: ["color", "material", "part", "surface", "product", "fitment", "year", "vehicle"],
 };
 
-interface Candidate { title: string; materialRank: number; phraseRank: number }
+interface Candidate { title: string; materialRank: number; phraseRank: number; yearRank: number }
 
 function candidates(base: MatrixBaseInput, variation: VariationConfig, account: CompetitorAccount, trim: string): Candidate[] {
   const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -61,12 +61,13 @@ function candidates(base: MatrixBaseInput, variation: VariationConfig, account: 
   });
   const fitments = account === "us-autonation" ? ["For"] : ["For", "Fits"];
   const titles: Candidate[] = [];
+  const color = accountTitleColour(base, account).color;
   for (const [materialRank, wordsForMaterial] of titleMaterialStages(material).entries()) {
     for (const [phraseRank, placement] of placements.entries()) {
       const productsForPhrase = [...new Set([placement.product, placement.product.replace(/^Replacement /, "Repl. ")])];
-      for (const year of yearOptions) for (const surface of surfaces) for (const product of productsForPhrase) for (const fitment of fitments) {
-        const words: Record<string, string> = { year, fitment, vehicle, part: placement.part, material: wordsForMaterial, product, color: base.color, surface };
-        titles.push({ title: FORMATS[account].map(key => words[key]).join(" ").replace(/\s+/g, " ").trim(), materialRank, phraseRank });
+      for (const [yearRank, year] of yearOptions.entries()) for (const surface of surfaces) for (const product of productsForPhrase) for (const fitment of fitments) {
+        const words: Record<string, string> = { year, fitment, vehicle, part: placement.part, material: wordsForMaterial, product, color, surface };
+        titles.push({ title: listingTitleText(FORMATS[account].map(key => words[key]).join(" ").replace(/\s+/g, " ").trim(), account, base.model), materialRank, phraseRank, yearRank });
       }
     }
   }
@@ -102,7 +103,7 @@ export function applyCompetitorTitles(
       if (!variation) return row;
       const options = candidates(base, variation, account, trim);
       const ranked = options.filter(option => option.title.length <= MAX_LENGTH)
-        .sort((a, b) => a.materialRank - b.materialRank || a.phraseRank - b.phraseRank || b.title.length - a.title.length);
+        .sort((a, b) => a.materialRank - b.materialRank || a.phraseRank - b.phraseRank || a.yearRank - b.yearRank || b.title.length - a.title.length);
       // Never switch to Vinyl or a shorter coverage phrase just for uniqueness
       // while a preferred material/phrase already fits the length limit.
       const fits = ranked.filter(option => option.materialRank === ranked[0].materialRank && option.phraseRank === ranked[0].phraseRank);
