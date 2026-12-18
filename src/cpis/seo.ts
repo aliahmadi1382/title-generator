@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 883473a72723f375fde0c9d0f1d590cfd892d0e7.
+// Generated from Pejmana1978/cpis @ 299db409fcec9366cd31222d5b67ca68949db5ff.
 // Source: modules/listings/core/seo.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -28,7 +28,7 @@
 //
 // Pure: no framework, no database, no browser.
 import type { AccountConfig } from "./titles/types";
-import { listingMaterialWording } from "./productFactWording";
+import { dsaColourLabel, listingMaterialWording, usesSpacedYears } from "./productFactWording";
 import { recordedYears, yearRangeText } from "./pattern/colourYears";
 
 // ── what the rules need to know about one listing ────────────────────────────
@@ -36,6 +36,7 @@ import { recordedYears, yearRangeText } from "./pattern/colourYears";
 /** The facts the SEO rules read. CPIS supplies them; nothing is parsed out of
  *  a title except the position flags below. */
 export interface SeoInput {
+  readonly submodels?: readonly string[];
   readonly variationId?: string;
   /** The FINAL title — what actually goes out, after any manual override. */
   readonly title: string;
@@ -358,7 +359,7 @@ function dsaSeo(input: SeoInput, account: AccountConfig): GeneratedSeo {
   const material = sharedMaterial === "Synthetic Leather with Perforated Inserts"
     ? "perforated synthetic leather"
     : (sharedMaterial ?? expandAbbrev(input.material)).toLowerCase();
-  const colourMaterial = [input.color.trim(), material].filter(Boolean).join(" ");
+  const colourMaterial = [dsaColourLabel(input.color.trim()), material].filter(Boolean).join(" ");
   const item = `OEM-style replacement ${covers}${material ? ` in ${material}` : ""}`;
   return {
     metaDescription: fitment
@@ -385,14 +386,16 @@ export function generateSeo(input: SeoInput, account: AccountConfig | null): Gen
     return { metaKeywords: [facts, `${input.make} ${input.model} ${product}`, "Premium Auto Seat Covers"].join(", "),
       metaDescription: `${facts}. ${notice}`, mobileDescription: `${facts}. ${notice}` };
   }
+  const names = usesSpacedYears(account?.id ?? "") ? input.submodels ?? [] : [];
   const info = seoInfo(input);
+  const fitment = names.length ? [input.make, input.model, names.join(", ")].join(" ") : "";
   return {
     // These accounts' own specifics require installation cuts; cooled-seat
     // support is product-specific. Do not repeat contradictory historical SEO.
-    metaKeywords: account?.id === "us-autoseatcover" || account?.id === "premium" || account?.id === "us-autoseatfactory"
+    metaKeywords: (account?.id === "us-autoseatcover" || account?.id === "premium" || account?.id === "us-autoseatfactory"
       ? metaKeywords(info).split(", ").filter((phrase) => !/precut|cooled seats/i.test(phrase)).join(", ")
-      : metaKeywords(info),
-    metaDescription: metaDescription(info),
-    mobileDescription: mobileDescription(account),
+      : metaKeywords(info)) + names.map(name => `, ${input.make} ${input.model} ${name} seat covers`).join(""),
+    metaDescription: metaDescription(fitment ? { ...info, model: [info.model, names[0]].join(" ") } : info),
+    mobileDescription: [fitment && `Fits ${fitment}.`, mobileDescription(account)].filter(Boolean).join(" "),
   };
 }

@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 883473a72723f375fde0c9d0f1d590cfd892d0e7.
+// Generated from Pejmana1978/cpis @ 299db409fcec9366cd31222d5b67ca68949db5ff.
 // Source: modules/listings/core/titles/titleGenerator.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -30,15 +30,26 @@ import { dsaColourLabel, usesSpacedYears } from "../productFactWording";
 
 export const MAX_LENGTH = 80;
 
+export function vehicleTitleName(name: string): string {
+  return name.replace(/([a-z])-(?=\d)/gi, "$1").replace(/-/g, " ");
+}
+
 /** Keep punctuation in engine sizes and initials inside a word. */
-export function listingTitleText(text: string, accountId: string, model = ""): string {
+export function listingTitleText(text: string, accountId: string, model = "", make = ""): string {
   let title = text.replace(/([a-z])\.(?=\s|$|[,/])/gi, "$1");
-  if (!usesSpacedYears(accountId)) return title;
-  if (model.includes("-")) title = title.replace(model, model.replace(/([a-z])-(?=[a-z])/gi, "$1 ").replace(/-/g, ""));
-  title = title.replace(/\b([a-z]+)-(?=\d)/gi, "$1").replace(/(^|[\s/-])([a-z])/g, (_, boundary: string, letter: string) => boundary + letter.toUpperCase());
-  const compact = title.replace(/\b(\d{4})\s+(?:to)\s+(\d{4})\b/gi, "$1-$2");
-  const expanded = compact.replace(/\b(\d{4})\s*[-–—]\s*(\d{4})\b/, "$1 to $2");
-  return expanded.length <= MAX_LENGTH ? expanded : compact;
+  title = title.replace(/\bLower(s?)\b/gi, (_, plural: string) => plural ? "Bottoms" : "Bottom");
+  if (usesSpacedYears(accountId)) {
+    for (const name of [make, model]) {
+      if (name.includes("-")) title = title.replace(name, () => vehicleTitleName(name));
+    }
+    title = title.replace(/\b(?:2|two)[ -]+tone\b/gi, "2 Tone").replace(/\bML\s+(\d{3})\b/gi, "ML$1");
+    title = title.replace(/\b([a-z]+)-(?=\d)/gi, "$1").replace(/(^|[\s/-])([a-z])/g, (_, boundary: string, letter: string) => boundary + letter.toUpperCase());
+    const compact = title.replace(/\b(\d{4})\s+(?:to)\s+(\d{4})\b/gi, "$1-$2");
+    const expanded = compact.replace(/\b(\d{4})\s*[-–—]\s*(\d{4})\b/, "$1 to $2");
+    title = expanded.length <= MAX_LENGTH ? expanded : compact;
+  }
+  return title.replace(/(\s)(with|without|and|or|but|nor|for|to|of|in|on|at|by|from)(?=\s|$)/gi,
+    word => word.toLowerCase());
 }
 
 /** Required listing fields (Fitment/Product Type have defaults; Variation is optional). */
@@ -203,7 +214,6 @@ const ABBREVIATIONS: Rule[] = [
   PARCHMENT_LT_REMOVED_RULE,
   PARCHMENT_TAN_RULE,
   ...COLOR_MODIFIER_RULES,
-  { re: /\bBottom\b/g, to: "Lower", note: "Bottom changed to Lower" },
 ];
 
 // Phrase-stage mode: the variation phrase itself encodes the seat component +
@@ -316,7 +326,8 @@ export function buildColorReductionRules(color: string, visualColor: string): Ru
  * fallback), so the ColorFactory-aware reduction takes priority everywhere the
  * shared pipeline runs (Matrix main/custom, CSV converter, batch).
  */
-function withColorReduction(base: Rule[], color: string, visualColor: string): Rule[] {
+function withColorReduction(base: Rule[], color: string, visualColor: string, accountId: string): Rule[] {
+  if (usesSpacedYears(accountId) && /\b(?:2|two)[ -]+tone\b/i.test(color)) return base;
   const dynamic = buildColorReductionRules(color, visualColor);
   if (dynamic.length === 0) return base;
   const at = base.indexOf(PARCHMENT_LIGHT_LT_RULE);
@@ -397,9 +408,9 @@ function resolveTokens(listing: ListingInput, account: AccountConfig, v: TitleVa
       case "fitment":
         return v.fit;
       case "make":
-        return listing.make;
+        return usesSpacedYears(account.id) ? vehicleTitleName(listing.make) : listing.make;
       case "model":
-        return usesSpacedYears(account.id) ? listing.model.replace(/([a-z])-(?=[a-z])/gi, "$1 ").replace(/-/g, "") : listing.model;
+        return usesSpacedYears(account.id) ? vehicleTitleName(listing.model) : listing.model;
       case "position":
         return listing.position;
       case "material":
@@ -451,7 +462,7 @@ interface PipelineResult {
   fitmentChanged: boolean;
   yearChanged: boolean;
   productChanged: boolean;
-  abbrevNotes: string[]; // specific notes from rules that fired (slash, Lower, …)
+  abbrevNotes: string[]; // specific notes from rules that fired (slash or colour wording)
 }
 
 /**
@@ -513,7 +524,7 @@ function runPipeline(
   // with the final dynamic values (so only abbreviation differences show up).
   const fullNoAbbrev = build(resolveTokens(listing, account, { fit, year, product }));
   return {
-    title: listingTitleText(title, account.id),
+    title: listingTitleText(title, account.id, listing.model, listing.make),
     fit,
     year,
     abbreviated: title !== fullNoAbbrev,
@@ -584,7 +595,7 @@ function generateForMaterial(listing: ListingInput, account: AccountConfig): Gen
     baseFit,
     baseProduct,
     true,
-    withColorReduction(ABBREVIATIONS, wl.color, visualColorFor(wl.color)),
+    withColorReduction(ABBREVIATIONS, wl.color, visualColorFor(wl.color), account.id),
   );
 
   const characterCount = r.title.length;
@@ -594,7 +605,7 @@ function generateForMaterial(listing: ListingInput, account: AccountConfig): Gen
   const notes: string[] = [];
   if (colorNorm.note) notes.push(colorNorm.note);
   if (r.abbreviated) notes.push("Shortened using approved abbreviations");
-  r.abbrevNotes.forEach((n) => notes.push(n)); // e.g. "Used slash format", "Bottom changed to Lower", color notes
+  r.abbrevNotes.forEach((n) => notes.push(n)); // e.g. "Used slash format" and colour notes
   if (r.fitmentChanged) notes.push("Fits changed to For");
   if (r.yearChanged) notes.push(`Year shortened to ${r.year}`);
   if (r.productChanged) notes.push("Product wording shortened to Cover");
@@ -622,23 +633,11 @@ function generateForMaterial(listing: ListingInput, account: AccountConfig): Gen
 }
 
 /**
- * Shared "Bottom -> Lower" fallback. `Bottom` stays preferred; this is only
- * applied when a title is still over the limit after the earlier safe steps.
- * Never produces "Btm". This is the SAME transform the full abbreviation set
- * applies for the CSV / custom path, centralized here so both paths match.
- */
-export function applyBottomLowerFallback(title: string): { title: string; changed: boolean } {
-  const next = title.replace(/\bBottom\b/g, "Lower");
-  return { title: next, changed: next !== title };
-}
-
-/**
  * Main-variation phrase fallback (Variation Matrix only). Tries an ordered list
  * of complete variation phrases (most complete first); each phrase is run
  * through the standard pipeline (abbreviations -> Fits→For -> year shortening).
  * The first phrase that yields a valid (<=80) title wins; otherwise the shortest
- * attempted phrase is returned, then the shared Bottom->Lower fallback is applied
- * if still too long (matching the CSV path), before flagging Too Long / CHECK.
+ * attempted phrase is returned. Bottom stays explicit even when the title needs review.
  *
  * The phrase carries its own product wording, so the account's product token is
  * suppressed (product = "") to avoid duplicate "...Seat Cover ... Cover".
@@ -657,7 +656,7 @@ function generatePhrasesForMaterial(listing: ListingInput, account: AccountConfi
   const baseListing: ListingInput = { ...listing, color: colorNorm.color };
   // Guarantee the Additional Variation slot exists for this account when needed.
   const eaccount: AccountConfig = { ...account, titleStructure: ensureVariationToken(account.titleStructure, baseListing) };
-  const rules = withColorReduction(PHRASE_ABBREVIATIONS, baseListing.color, visualColorFor(baseListing.color));
+  const rules = withColorReduction(PHRASE_ABBREVIATIONS, baseListing.color, visualColorFor(baseListing.color), account.id);
 
   // Old callers may still send Front Seats. Never drop the cover identity.
   const stages = phraseStages.map(phrase => phrase === "Front Seats" ? "Front Covers" : phrase);
@@ -682,7 +681,7 @@ function generatePhrasesForMaterial(listing: ListingInput, account: AccountConfi
   }
 
   const r = chosen as PipelineResult;
-  let title = r.title;
+  const title = r.title;
 
   const notes: string[] = [];
   if (colorNorm.note) notes.push(colorNorm.note);
@@ -699,17 +698,6 @@ function generatePhrasesForMaterial(listing: ListingInput, account: AccountConfi
   if (r.fitmentChanged) notes.push("Fits changed to For");
   if (r.yearChanged) notes.push(`Year shortened to ${r.year}`);
 
-  // Step 8: shared Bottom -> Lower fallback — only when still over the limit
-  // after the phrase stages, Fits→For, and year shortening (the same rule the
-  // CSV / custom path applies via the shared abbreviation set). "Bottom" stays
-  // preferred otherwise, and "Btm" is never used.
-  if (title.length > MAX_LENGTH) {
-    const bl = applyBottomLowerFallback(title);
-    if (bl.changed) {
-      title = bl.title;
-      notes.push("Bottom changed to Lower");
-    }
-  }
 
   const characterCount = title.length;
   const status = getStatus(characterCount);

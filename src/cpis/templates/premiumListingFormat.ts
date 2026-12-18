@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 883473a72723f375fde0c9d0f1d590cfd892d0e7.
+// Generated from Pejmana1978/cpis @ 299db409fcec9366cd31222d5b67ca68949db5ff.
 // Source: modules/listings/core/templates/premiumListingFormat.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 

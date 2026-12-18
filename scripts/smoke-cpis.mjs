@@ -44,7 +44,7 @@ export async function exerciseCpis(page, downloadFile) {
   await customs.getByRole('button', { name: /^Premium / }).click();
   assert.equal(await customs.locator('.vm-group').count(), 1);
   assert.match(await customs.getByRole('textbox', { name: 'Center Console', exact: true }).inputValue(), /Center Console Lid Cover/);
-  assert.equal(await customs.getByRole('textbox', { name: 'Foam Cushion', exact: true }).inputValue(), '2011-2014 Fits Ford F150 Front Left Bottom Foam Cushion Without A/C');
+  assert.equal(await customs.getByRole('textbox', { name: 'Foam Cushion', exact: true }).inputValue(), '2011-2014 Fits Ford F150 Front Left Bottom Foam Cushion without A/C');
   await downloadFile(page.getByRole('button', { name: 'Export Custom Variation Titles', exact: true }));
   await page.getByRole('button', { name: 'Save to History', exact: true }).click();
   await page.getByRole('button', { name: /^History/ }).click();
@@ -61,7 +61,7 @@ export async function exerciseCpis(page, downloadFile) {
   await customs.getByRole('button', { name: /^Premium / }).click();
   const foam = customs.getByRole('textbox', { name: 'Foam Cushion', exact: true });
   assert.ok((await foam.inputValue()).length > 80);
-  assert.match(await foam.inputValue(), /Without A\/C$/);
+  assert.match(await foam.inputValue(), /without A\/C$/);
   assert.equal(await foam.getAttribute('maxlength'), '80');
   assert.equal(await customs.getByRole('button', { name: 'Copy title', exact: true }).first().isDisabled(), true);
   assert.equal(await customs.getByRole('button', { name: 'Copy all in account', exact: true }).isDisabled(), true);

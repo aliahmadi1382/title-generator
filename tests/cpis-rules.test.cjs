@@ -50,9 +50,9 @@ test('the CPIS competitor fixture preserves recorded trim, identity and each opt
   const title = id => next.find(block => block.accountId === id).titles[0];
   const expected = applyCompetitorTitles(cpis.buildAccountBlocks(product, [main[2]], accounts), product, [main[2]], product.ruleOptions.competitorAccountIds, 'Lariat');
   assert.deepEqual(next.map(block => ({ ...block, titles: block.titles.map(resultWithoutFacts) })), expected);
-  assert.match(title('us-autonation').title, /^Driver Bottom Genuine Leather .*Cover Tan For (2011-(2014|14)|11-14) Ford F150 Lariat$/);
+  assert.match(title('us-autonation').title, /^Driver Bottom Genuine Leather .*Cover Tan for (2011-(2014|14)|11-14) Ford F150 Lariat$/);
   assert.match(title('us-autoseatfactory').title, /^(Fits|For) (2011-(2014|14)|11-14) Ford F150 Lariat Genuine Leather .*Driver.*Bottom .+ Tan Perf/);
-  assert.match(title('elite').title, /^Tan Genuine Leather .*Driver.*Bottom Perf.* (Fits|For) (2011-(2014|14)|11-14) Ford F150 Lariat$/);
+  assert.match(title('elite').title, /^Tan Genuine Leather .*Driver.*Bottom Perf.* (Fits|for) (2011-(2014|14)|11-14) Ford F150 Lariat$/);
   for (const id of product.ruleOptions.competitorAccountIds) {
     assert.ok(title(id).characterCount <= 80);
     assert.match(title(id).title, /\bCover\b/);
@@ -69,7 +69,7 @@ test('competitor formats preserve coverage and never invent Perforated or Solid'
   const expected = applyCompetitorTitles(cpis.buildAccountBlocks(product, [main[7]], [account('elite')]), product, [main[7]], ['elite']);
   assert.deepEqual(blocks.map(block => ({ ...block, titles: block.titles.map(resultWithoutFacts) })), expected);
   const title = blocks[0].titles[0].title;
-  assert.match(title, /^Tan .+ (Driver (And|&) Passenger Bottoms?|Front Bottom)/);
+  assert.match(title, /^Tan .+ (Driver (and|&) Passenger Bottoms?|Front Bottom)/);
   assert.match(title, /\bCovers\b/);
   assert.doesNotMatch(title, /Perf|Solid|Top/);
   assert.match(title, /(?:2000 to 2001|2000-(?:2001|01)|00-01) Ford F150$/);
@@ -121,7 +121,7 @@ test('all 16 Premium foam combinations match the independent CPIS foam title con
     assert.equal(blocks.length, 1);
     assert.equal(blocks[0].accountId, 'premium');
     const position = [row, side, part].map(value => value[0].toUpperCase() + value.slice(1)).join(' ');
-    const air = ac === 'with-ac' ? 'With A/C' : 'Without A/C';
+    const air = ac === 'with-ac' ? 'with A/C' : 'without A/C';
     assert.equal(blocks[0].titles[0].title, `2015-2022 Fits Ford Edge ${position} Foam Cushion ${air}`);
     const ref = matrixTitleRefs(blocks)[0];
     const seo = generateSeo(ref.title, account('premium'), ref.facts);
@@ -139,7 +139,7 @@ test('foam requires explicit facts and never loses position or A/C to hide an ov
   assert.throws(() => buildAccountBlocks(base, [variation], [account('premium')]), /foam/);
   const blocks = buildAccountBlocks({ ...base, model: 'A very long model and chassis name to review',
     ruleOptions: { foam: { row: 'front', side: 'left', part: 'bottom', ac: 'without-ac', color: 'White' } } }, [variation], [account('premium')]);
-  assert.match(blocks[0].titles[0].title, /Front Left Bottom Foam Cushion Without A\/C/);
+  assert.match(blocks[0].titles[0].title, /Front Left Bottom Foam Cushion without A\/C/);
   assert.equal(blocks[0].titles[0].riskFlag, 'CHECK');
 });
 

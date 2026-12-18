@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 883473a72723f375fde0c9d0f1d590cfd892d0e7.
+// Generated from Pejmana1978/cpis @ 299db409fcec9366cd31222d5b67ca68949db5ff.
 // Source: modules/listings/core/titles/competitorRules.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -67,7 +67,7 @@ function candidates(base: MatrixBaseInput, variation: VariationConfig, account: 
       const productsForPhrase = [...new Set([placement.product, placement.product.replace(/^Replacement /, "Repl. ")])];
       for (const [yearRank, year] of yearOptions.entries()) for (const surface of surfaces) for (const product of productsForPhrase) for (const fitment of fitments) {
         const words: Record<string, string> = { year, fitment, vehicle, part: placement.part, material: wordsForMaterial, product, color, surface };
-        titles.push({ title: listingTitleText(FORMATS[account].map(key => words[key]).join(" ").replace(/\s+/g, " ").trim(), account, base.model), materialRank, phraseRank, yearRank });
+        titles.push({ title: listingTitleText(FORMATS[account].map(key => words[key]).join(" ").replace(/\s+/g, " ").trim(), account, base.model, base.make), materialRank, phraseRank, yearRank });
       }
     }
   }

@@ -1,80 +1,80 @@
 {
   "schemaVersion": 1,
   "repository": "Pejmana1978/cpis",
-  "commit": "883473a72723f375fde0c9d0f1d590cfd892d0e7",
-  "sourceCommittedAt": "2026-12-07T22:17:06+03:30",
+  "commit": "299db409fcec9366cd31222d5b67ca68949db5ff",
+  "sourceCommittedAt": "2026-12-18T15:47:30+01:00",
   "files": [
     {
       "source": "modules/listings/core/titles/types.ts",
       "target": "src/cpis/titles/types.ts",
       "sourceSha256": "edce439911bb9689e9018120e242a76dbd38197f33b6e06edc2f5b38c3fce1f9",
-      "generatedSha256": "32f11d05936c467f95df847f169659564711f8f53d62b01b792faa223c1cb865"
+      "generatedSha256": "f4da38b76b28f40f02b79df6ac8313d96ceb639ecf3dd7cf65e568c5a358b064"
     },
     {
       "source": "modules/listings/core/titles/titleGenerator.ts",
       "target": "src/cpis/titles/titleGenerator.ts",
-      "sourceSha256": "323a7612a0a25b6ac9d3c58dbe078330ba4f0c449108a710f753d7bf075073fe",
-      "generatedSha256": "0240246bb027a54a40d1af99c9d1a2f000a2ebf063f6c10ffe80e60a9996794d"
+      "sourceSha256": "82d34e67531df7e6f4097bc696e43c6e1d4b5f9ae35764593b3bf71b01965ab7",
+      "generatedSha256": "1fed5e27bbd501fcd024e49487124ff67835b106e8f3ae2c4d9a6df659997ce4"
     },
     {
       "source": "modules/listings/core/titles/accounts.ts",
       "target": "src/cpis/titles/accounts.ts",
       "sourceSha256": "a818c3d735d280d16654393779b13f43702291ea5ae3e969ec371d7815b18c35",
-      "generatedSha256": "7bfdcf58dca50ece5da1320ae4f717ebb61d55dd3e9c1418584f56f4919efea6"
+      "generatedSha256": "1d5ba2bda3d646eade32386d23d48c10e32196a79087881ef24e20ee71c12f6c"
     },
     {
       "source": "modules/listings/core/titles/variations.ts",
       "target": "src/cpis/titles/variations.ts",
       "sourceSha256": "b0c130f11c6344d5d07dbe45489202648560eaec74a93928b56c20327bdf7520",
-      "generatedSha256": "04742a095a6546f5cd44d9c5bc24d468b6411f9a2bf8a996e23cb5d71497db43"
+      "generatedSha256": "5daddbdf9ef622860145950d35bc4bab2deadf1e7b80c2f5989330cfd094908b"
     },
     {
       "source": "modules/listings/core/titles/variationPhraseStages.ts",
       "target": "src/cpis/titles/variationPhraseStages.ts",
       "sourceSha256": "f6bc35943245b56da0e2619a983ecb1c1a253983b00a77550cab5380b56c884c",
-      "generatedSha256": "18f62f3bab422846e5e78f407fd1c03e0fcb446e7f925324fa4f80b63b68d0dc"
+      "generatedSha256": "c70bb07e31fd1f47a864b40b14c96246ec6173bf8e2238126100fed6da6ffd25"
     },
     {
       "source": "modules/listings/core/titles/uniqueness.ts",
       "target": "src/cpis/titles/uniqueness.ts",
       "sourceSha256": "8a2effc0c3aa17a7169312d9785601ce0d1e52af3d7e435f0ab8763eade9cc0f",
-      "generatedSha256": "b894fcca346406f293c071217a7f0b55b67943c2944ab0b7bda7bd6de84ef917"
+      "generatedSha256": "1119b1fa22824ee80686e68b6905a1418a7d890ffa88944fe0544c1afcd63273"
     },
     {
       "source": "modules/listings/core/titles/matrix.ts",
       "target": "src/cpis/titles/matrix.ts",
       "sourceSha256": "1df8e6ba82cb833b9afa1430a1c0d135758756978dd8d64e6993f08efcc619f5",
-      "generatedSha256": "b7ec018e7369cc18cff2d8e49048b47fe382e79b54c0ee167c8cccaeacaec47f"
+      "generatedSha256": "165810c04fd429f670918a08fb02e09fa933f7a6aeb1269801ae355df9ec852e"
     },
     {
       "source": "modules/listings/core/titles/csv.ts",
       "target": "src/cpis/titles/csv.ts",
       "sourceSha256": "f5576394cae43fd85979add2a4c5f5a61038ccfec2e6949b9cdfa41d6290dfa1",
-      "generatedSha256": "d275885fde6c0752911b04f85d21926ed26c57fcc18497e6e89cda930d9ae5be"
+      "generatedSha256": "acd796e1030756f654bbceab6999454b693b9691635e4da10c2fb77a601945c8"
     },
     {
       "source": "modules/listings/core/titles/catalogLookup.ts",
       "target": "src/cpis/titles/catalogLookup.ts",
       "sourceSha256": "61870880372e274b6ecc87f3ffab500aad4515bbf3514e5efcce447b460c4b4d",
-      "generatedSha256": "e284d1b140b7fe1993312a57802535f4ce521b3203ca4a3096a63b5ae4c0ddf8"
+      "generatedSha256": "aad95208ab4c71d872fd67bec4a4209b9e0d805d8360827557c2d789ad311d6a"
     },
     {
       "source": "modules/listings/core/titles/catalogData.ts",
       "target": "src/cpis/titles/catalogData.ts",
       "sourceSha256": "88b690d9cd3ed357e55b92b4c9abd552dd2663503c52fb9d9955937c4d3a7019",
-      "generatedSha256": "249bc15bb9eececa58ed1a65c43ff9c90c99adf63706e50841171fe89cc61297"
+      "generatedSha256": "052538e61c8e836a86c625c36a34f28119440df3bb434b21eae2adcb6d962e7e"
     },
     {
       "source": "modules/listings/core/titles/competitorRules.ts",
       "target": "src/cpis/titles/competitorRules.ts",
-      "sourceSha256": "63c683e73bacd0346be2f48efb6f651b9150d960ea79bdca877d0c34d483eb56",
-      "generatedSha256": "2cc85e16b868d209b38dcb10f4539ba36f9a8ef1ac98e004590706741f670282"
+      "sourceSha256": "ee36bd7a596ef41ae6c8450f829903cd8ccb2b70cf4da4bf553ad14feff652dc",
+      "generatedSha256": "0908b50a4ad95cd2a8e6b262269bc2684cb5ef608b4fb83f6c15f8e7df8df49d"
     },
     {
       "source": "modules/listings/core/productFactWording.ts",
       "target": "src/cpis/productFactWording.ts",
-      "sourceSha256": "447bae0ac2f4d76c04052bd431ecec82c551213b0304b848aeef5dbc3a48f752",
-      "generatedSha256": "438aa401aee3fc00fd61e1fb4359f24b7d28fc91b7c75e95410057a7f2e43ecf",
+      "sourceSha256": "a0cca20f07bcf10139fa9dc459cc763421217ce65f5995eb3ac161a2cc63d32c",
+      "generatedSha256": "5fe6c3f41fedfa065beaa99b09cb2fb98d67f1f492182c77f8731ab615b9fda9",
       "declarations": [
         "MATERIALS",
         "listingMaterialWording",
@@ -86,7 +86,7 @@
       "source": "modules/listings/core/titles/premiumMulti.ts",
       "target": "src/cpis/titles/premiumMulti.ts",
       "sourceSha256": "c0eea1e60ef7fd7712a12baeb71f74a88e5295aaa173031546854b76457e0337",
-      "generatedSha256": "7b18a30f1973d7dc7d42768db7f8177fc32864248e10a06cd4fb3a53771febb7",
+      "generatedSha256": "9c1551ab7d9422544673e11eac10cb6254a2658959937af9919466be9d834555",
       "declarations": [
         "PREMIUM",
         "PREMIUM_MULTI_TITLE_ID",
@@ -98,7 +98,7 @@
       "source": "modules/listings/core/titles/dsaMulti.ts",
       "target": "src/cpis/titles/dsaMulti.ts",
       "sourceSha256": "291ea40e2c5e8dcd392e1c58b2f2e26ca2630e3ea90a5d48b80112bbfcc00229",
-      "generatedSha256": "4f5f449efd3d8bb5e96f99a000ee98677b611d9197da69451ddae15199aedbc6",
+      "generatedSha256": "1986988d4732291391d71011061a917946bb7c621d147a702d7a912d1cdbc2ef",
       "declarations": [
         "DSA",
         "TARGET_LENGTH",
@@ -108,14 +108,14 @@
     {
       "source": "modules/listings/core/seo.ts",
       "target": "src/cpis/seo.ts",
-      "sourceSha256": "14fbb261a0848197bd485f7c5451c9fe5fb874566b285014d2756bc2055872e0",
-      "generatedSha256": "6622941b3003bfb51803af406358c26445a52ca8bed50345a71e8494a770194c"
+      "sourceSha256": "2647c604502ebe5a1023e2a8de640a5483513a7697099676c5a32d4f6ad7e074",
+      "generatedSha256": "816e7efe8c781d3678f9c075d2d9a9a7849c97bfd06c250038ac12bac0f37be0"
     },
     {
       "source": "modules/pattern-library/core/colourYears.ts",
       "target": "src/cpis/pattern/colourYears.ts",
       "sourceSha256": "2aab11763530ac334223b04e881920f090937e983f577eec7329a5c1d0c22f00",
-      "generatedSha256": "ec16f499f08b73b8e233d3aa208c687afaddf39c4e57026aa7507e28d6101322",
+      "generatedSha256": "93d99d311dc224873115be6971f81d5f73cfda87b92c8b1f832019829debe9bf",
       "declarations": [
         "recordedYears",
         "yearSpans",
@@ -126,7 +126,7 @@
       "source": "modules/pattern-library/core/factoryColour.ts",
       "target": "src/cpis/pattern/factoryColour.ts",
       "sourceSha256": "a338e837ec749d366f55971bdcc7767b5bfc771c405223f6e666d83aff4b1f2b",
-      "generatedSha256": "d78e8fed740f0a96900cfe6fc86e608ddc1558165fe38d8b41b5444fd72fef51",
+      "generatedSha256": "2adc77699477284ea65ce8823cfbfbee05371cb0f8e7ab25ea3d626fca2acc6c",
       "declarations": [
         "factoryYearScope"
       ]
@@ -134,8 +134,8 @@
     {
       "source": "modules/listings/core/templates/premiumListingFormat.ts",
       "target": "src/cpis/templates/premiumListingFormat.ts",
-      "sourceSha256": "387dc112b044219a3f1f72f545b0b5a530c6425686fe51e0996767a2d2ed2978",
-      "generatedSha256": "a97872d1469abfbdf0fbc3285b12b01519398c54cf7fc86674d2daa03da48128",
+      "sourceSha256": "8926853319eaf9c0b86cb1a3b71c2d8dbaab544dd23d6a7c11341b280ac60868",
+      "generatedSha256": "af55ab8313270992f6918101879dc9e09c184d14fa4e8e665eec7503e3f52a31",
       "declarations": [
         "PremiumListingFormat",
         "BOTTOMS",
@@ -148,8 +148,8 @@
     {
       "source": "modules/listings/core/templates/types.ts",
       "target": "src/cpis/templates/types.ts",
-      "sourceSha256": "7b1be1eb2a7f59037f0bf68ad1454dafa176e1343ae87675a2bb17017090bcba",
-      "generatedSha256": "42ef29e0cfcce73f3775ac46693642959d397de0621722313f3308c9e045621d",
+      "sourceSha256": "971a16688d24d8621e51a94433260b8926c762f61b883c6674a48d36259b64dd",
+      "generatedSha256": "0c33cfb30a3b3fece22847f02882a7a28039fed280d43de7ea4f21639ed17652",
       "declarations": [
         "MultiVariationRules"
       ]
@@ -158,7 +158,7 @@
       "source": "modules/listings/core/foamPreparation.ts",
       "target": "src/cpis/foamTitle.ts",
       "sourceSha256": "58d7ba0ff0ed033a6805c41f13b50e7a506045347905616b5c1c93b5992887c2",
-      "generatedSha256": "f8dc65b34ec9513141ec19d18e3ab95ada6e7883ec95382826d7b0f66096e37f",
+      "generatedSha256": "8532f9e0e0d34aa62456d605cf61d952e2996ad73d8a8a8ad15388f04ee1fed2",
       "declarations": [
         "FOAM_OPTIONS"
       ],
