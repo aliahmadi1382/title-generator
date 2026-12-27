@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 299db409fcec9366cd31222d5b67ca68949db5ff.
+// Generated from Pejmana1978/cpis @ 76c2d7e5725e35935e9b132188074d3038e9767d.
 // Source: modules/listings/core/titles/competitorRules.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -34,7 +34,7 @@ function candidates(base: MatrixBaseInput, variation: VariationConfig, account: 
   const vehicle = [base.make, base.model, trimAlreadyNamed ? "" : recordedTrim].filter(Boolean).join(" ");
   const yearOptions = [base.yearRange];
   const range = /^((?:19|20)\d{2})-((?:19|20)\d{2})$/.exec(base.yearRange);
-  if (range) yearOptions.push(`${range[1]}-${range[2].slice(-2)}`, `${range[1].slice(-2)}-${range[2].slice(-2)}`);
+  if (range) yearOptions.push(range[1].slice(-2) + "-" + range[2].slice(-2));
 
   // Use explicitly recorded surface wording only. Leather, Vinyl and other
   // material identities stay intact; the absence of Perf does not mean Solid.
@@ -64,7 +64,7 @@ function candidates(base: MatrixBaseInput, variation: VariationConfig, account: 
   const color = accountTitleColour(base, account).color;
   for (const [materialRank, wordsForMaterial] of titleMaterialStages(material).entries()) {
     for (const [phraseRank, placement] of placements.entries()) {
-      const productsForPhrase = [...new Set([placement.product, placement.product.replace(/^Replacement /, "Repl. ")])];
+      const productsForPhrase = [placement.product.replace(/^Replacement /, "")];
       for (const [yearRank, year] of yearOptions.entries()) for (const surface of surfaces) for (const product of productsForPhrase) for (const fitment of fitments) {
         const words: Record<string, string> = { year, fitment, vehicle, part: placement.part, material: wordsForMaterial, product, color, surface };
         titles.push({ title: listingTitleText(FORMATS[account].map(key => words[key]).join(" ").replace(/\s+/g, " ").trim(), account, base.model, base.make), materialRank, phraseRank, yearRank });

@@ -50,9 +50,9 @@ test('the CPIS competitor fixture preserves recorded trim, identity and each opt
   const title = id => next.find(block => block.accountId === id).titles[0];
   const expected = applyCompetitorTitles(cpis.buildAccountBlocks(product, [main[2]], accounts), product, [main[2]], product.ruleOptions.competitorAccountIds, 'Lariat');
   assert.deepEqual(next.map(block => ({ ...block, titles: block.titles.map(resultWithoutFacts) })), expected);
-  assert.match(title('us-autonation').title, /^Driver Bottom Genuine Leather .*Cover Tan for (2011-(2014|14)|11-14) Ford F150 Lariat$/);
-  assert.match(title('us-autoseatfactory').title, /^(Fits|For) (2011-(2014|14)|11-14) Ford F150 Lariat Genuine Leather .*Driver.*Bottom .+ Tan Perf/);
-  assert.match(title('elite').title, /^Tan Genuine Leather .*Driver.*Bottom Perf.* (Fits|for) (2011-(2014|14)|11-14) Ford F150 Lariat$/);
+  assert.match(title('us-autonation').title, /^Driver Bottom Genuine Leather .*Cover Tan For (2011-2014|11-14) Ford F150 Lariat$/);
+  assert.match(title('us-autoseatfactory').title, /^(Fits|For) (2011-2014|11-14) Ford F150 Lariat Genuine Leather .*Driver.*Bottom .+ Tan Perf/);
+  assert.match(title('elite').title, /^Tan Genuine Leather .*Driver.*Bottom Perf.* (Fits|For) (2011-2014|11-14) Ford F150 Lariat$/);
   for (const id of product.ruleOptions.competitorAccountIds) {
     assert.ok(title(id).characterCount <= 80);
     assert.match(title(id).title, /\bCover\b/);

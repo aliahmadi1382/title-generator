@@ -1,4 +1,4 @@
-// Generated from Pejmana1978/cpis @ 299db409fcec9366cd31222d5b67ca68949db5ff.
+// Generated from Pejmana1978/cpis @ 76c2d7e5725e35935e9b132188074d3038e9767d.
 // Source: modules/listings/core/titles/titleGenerator.ts
 // Do not edit here. Run npm run sync:cpis to refresh the reviewed source.
 
@@ -36,7 +36,10 @@ export function vehicleTitleName(name: string): string {
 
 /** Keep punctuation in engine sizes and initials inside a word. */
 export function listingTitleText(text: string, accountId: string, model = "", make = ""): string {
-  let title = text.replace(/([a-z])\.(?=\s|$|[,/])/gi, "$1");
+  let title = text.replace(/(\d{4}),\s*(?=(?:19|20)\d{2}\b)/g,"$1 & ").replace(/([a-z])\.(?=\s|$|[,/])/gi, "$1");
+  title = title.replace(/\b(?:Repl|Replacement)\b/gi, usesSpacedYears(accountId) ? "" : "Replacement")
+    .replace(/\bGen\s+(?=Lthr|Leather)/gi, "Genuine ").replace(/\b(?:Lthr|Leath)\b/gi, "Leather")
+    .replace(/\b(?:19|20)(\d{2})-(\d{2})\b/g, "$1-$2").replace(/\s+/g, " ").trim();
   title = title.replace(/\bLower(s?)\b/gi, (_, plural: string) => plural ? "Bottoms" : "Bottom");
   if (usesSpacedYears(accountId)) {
     for (const name of [make, model]) {
@@ -48,8 +51,9 @@ export function listingTitleText(text: string, accountId: string, model = "", ma
     const expanded = compact.replace(/\b(\d{4})\s*[-–—]\s*(\d{4})\b/, "$1 to $2");
     title = expanded.length <= MAX_LENGTH ? expanded : compact;
   }
-  return title.replace(/(\s)(with|without|and|or|but|nor|for|to|of|in|on|at|by|from)(?=\s|$)/gi,
-    word => word.toLowerCase());
+  return title.replace(/(\s)(with|without|and|or|but|nor|to|of|in|on|at|by|from)(?=\s|$)/gi,
+    word => word.toLowerCase())
+    .replace(/\bfor\b/gi, "For").replace(/\bfits\b/gi, "Fits").replace(/\bW\//gi, "w/");
 }
 
 /** Required listing fields (Fitment/Product Type have defaults; Variation is optional). */
@@ -148,20 +152,9 @@ const PARCHMENT_LT_REMOVED_RULE: Rule = {
   note: "Light modifier removed, Tan kept",
 };
 
-// Replacement fallback (shared by the full and phrase-mode sets so the Variation
-// Matrix and the CSV converter behave identically):
-//   "Replacement Seat Cover" -> "Repl. Seat Cover" -> "Seat Cover"
-// Each step fires only while the title is still over the limit. Removal takes
-// the trailing space with it and applyRule() re-collapses whitespace, so no
-// double spaces or stray punctuation are left behind. The product wording that
-// follows is never touched, so the product meaning survives removal.
-const REPLACEMENT_SHORT_RULE: Rule = {
-  re: /\bReplacement\b/g,
-  to: "Repl",
-  note: "Replacement shortened to Repl",
-};
+// Keep Replacement intact or omit it before dropping product facts.
 const REPLACEMENT_REMOVE_RULE: Rule = {
-  re: /\bRepl\b\.?\s*/g,
+  re: /\bReplacement\b\s*/g,
   to: "",
   note: "Replacement removed to meet character limit",
 };
@@ -201,10 +194,6 @@ const ABBREVIATIONS: Rule[] = [
   // (applied after "and -> &", so it converts the "&" form to the slash form).
   { re: /Driver & Passenger/g, to: "Driver/Passenger", note: "Used slash format" },
   { re: /Top & Bottom/g, to: "Top/Bottom", note: "Used slash format" },
-  // Replacement fallback: shorten first, then (only if STILL over the limit)
-  // drop the word entirely. The product wording that follows ("Seat Cover",
-  // "Cover", "Covers", …) always remains, so the product meaning is kept.
-  REPLACEMENT_SHORT_RULE,
   REPLACEMENT_REMOVE_RULE,
   // NOTE: "Leather"/"Leatherette" are protected — no material abbreviation here.
   // Color fallback + modifier abbreviations (only fire when still over the limit).
@@ -231,10 +220,7 @@ const PHRASE_ABBREVIATIONS: Rule[] = [
   // component/product reduction still comes from its ordered phrase stages.
   { re: /\bSecond Row\b/gi, to: "2nd Row" },
   { re: /\bCenter Console\b/gi, to: "Console" },
-  // Replacement may be SHORTENED here; its removal is left to the phrase ladder,
-  // whose ordered stages already drop "Replacement" in the designed priority
-  // (… Replacement Seat Covers -> … Replacement Covers -> … Seat Covers -> …).
-  REPLACEMENT_SHORT_RULE,
+  // Phrase stages omit Replacement as a complete word.
   // NOTE: "Leather"/"Leatherette" are protected — no material abbreviation here.
   // Color fallback + modifiers are shared (they affect the color token, not the phrase).
   // Same Parchment/Light/Tan order as the full set — "Tan" always survives.
@@ -276,6 +262,9 @@ function phraseRegex(phrase: string): RegExp {
  * "Saddle" in a make, model, trim, or chassis name can never match.
  */
 export function buildColorReductionRules(color: string, visualColor: string): Rule[] {
+  // The accent and its label distinguish separate products. Never shorten
+  // "Gray with Red Piping" to "Gray with Red" or even "Red".
+  if (/\bwith\b.*\b(?:Piping|Stitching)\b/i.test(color)) return [];
   const visual = visualColor.trim();
   const words = color.trim().split(/\s+/);
   if (!visual || words.length <= 1) return [];
@@ -428,17 +417,8 @@ function resolveTokens(listing: ListingInput, account: AccountConfig, v: TitleVa
   });
 }
 
-/**
- * Controlled year-range shortening. For a clean "YYYY-YYYY" range we expose two
- * stages: shorten only the ending year first ("2000-2010" -> "2000-10"), then
- * shorten both ("2000-2010" -> "00-10"). Non-standard formats are left intact.
- */
-function yearStages(year: string): { end?: string; full?: string } {
-  const m = year.trim().match(/^(\d{4})-(\d{4})$/);
-  if (!m) return {};
-  const start = m[1];
-  const end = m[2];
-  return { end: `${start}-${end.slice(2)}`, full: `${start.slice(2)}-${end.slice(2)}` };
+function shortYears(year: string): string {
+  return year.replace(/\b(?:19|20)(\d\d)-(?:19|20)(\d\d)\b/g, "$1-$2");
 }
 
 // ---------------------------------------------------------------------------
@@ -447,8 +427,7 @@ function yearStages(year: string): { end?: string; full?: string } {
 // Shortening priority when a title exceeds 80 chars (see project spec):
 //   1-2. Approved abbreviations (incl. variation wording) — via fitToLimit.
 //   3.   Dynamic fitment fallback: "Fits" -> "For" (shorter), only if needed.
-//   4.   Shorten the year ENDING ("2000-2010" -> "2000-10").
-//   5.   Shorten the year FULLY  ("2000-10"  -> "00-10").
+//   4-5. Shorten both ends together.
 //   6.   Shorter product wording -> "Cover" (meaning preserved), last resort.
 //   7.   Still too long -> Too Long / CHECK / "Needs manual shortening".
 // Protected words (Genuine/Driver/Passenger/Bottom) are never unsafely changed.
@@ -479,8 +458,8 @@ function runPipeline(
   productFallback: boolean,
   abbrevRules: Rule[] = ABBREVIATIONS,
 ): PipelineResult {
-  const fullYear = usesSpacedYears(account.id) ? listing.yearRange.replace(/\s+to\s+/i, "-") : listing.yearRange;
-  const stages = yearStages(fullYear);
+  const fullYear = listing.yearRange.replace(/(\d{4}),\s*(?=(?:19|20)\d{2}\b)/g,"$1 & ").replace(/\s+to\s+/i,"-");
+  const compactYears = shortYears(fullYear);
 
   let fit = baseFit;
   let year = fullYear;
@@ -488,7 +467,11 @@ function runPipeline(
 
   // 1-2. Approved abbreviations.
   const noteSet = new Set<string>();
-  const firstPass = fitToLimit(build(resolveTokens(listing, account, { fit, year, product })), abbrevRules);
+  const compose = (wording: string) => {
+    const raw = build(resolveTokens(listing, account, { fit, year, product: wording }));
+    return usesSpacedYears(account.id) ? raw.replace(/\bReplacement\s*/gi, "") : raw;
+  };
+  const firstPass = fitToLimit(compose(product), abbrevRules);
   let title = firstPass.title;
   firstPass.notes.forEach((n) => noteSet.add(n));
 
@@ -500,20 +483,15 @@ function runPipeline(
     fitmentChanged = true;
   }
 
-  // 4-5. Shorten the year ending, then fully.
-  if (title.length > MAX_LENGTH && stages.end) {
-    title = title.replace(year, stages.end);
-    year = stages.end;
-  }
-  if (title.length > MAX_LENGTH && stages.full) {
-    title = title.replace(year, stages.full);
-    year = stages.full;
+  if (title.length > MAX_LENGTH && compactYears !== year) {
+    title = title.replace(year, compactYears);
+    year = compactYears;
   }
 
   // 6. Generic shorter product wording (only when phrase stages aren't driving it).
   let productChanged = false;
   if (productFallback && title.length > MAX_LENGTH && product !== "Cover") {
-    const pf = fitToLimit(build(resolveTokens(listing, account, { fit, year, product: "Cover" })), abbrevRules);
+    const pf = fitToLimit(compose("Cover"), abbrevRules);
     title = pf.title;
     pf.notes.forEach((n) => noteSet.add(n));
     product = "Cover";
@@ -559,6 +537,7 @@ export function accountTitleColour({ color, actualColor }: Pick<ListingInput, "c
 
 /** Title-only aliases. Keep stored material, description and SEO facts intact. */
 export function titleMaterialStages(material: string): string[] {
+  if (/\bleather\s+w\/\s*vinyl\b/i.test(material)) return [material.replace(/\bW\//gi,"w/")];
   const preferred = material.replace(/\b(?:synthetic\s+leather|vinyl|leatherette)(?:\s*\/\s*(?:vinyl|leatherette))?\b/gi, "Leatherette");
   const compact = preferred.replace(/\bLeatherette\b/g, "Vinyl");
   return preferred === compact ? [preferred] : [preferred, compact];
